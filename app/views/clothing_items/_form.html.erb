@@ -1,0 +1,161 @@
+<%= form_with model: clothing_item, class: "space-y-6", local: true, data: { turbo: false } do |f| %>
+  <% if clothing_item.errors.any? %>
+    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+      <h3 class="font-medium">Please fix the following errors:</h3>
+      <ul class="mt-2 list-disc list-inside text-sm">
+        <% clothing_item.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Name -->
+    <div>
+      <%= f.label :name, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :name, required: true, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    </div>
+
+    <!-- Category -->
+    <div>
+      <%= f.label :category, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :category, [
+        ["Tops", "tops"],
+        ["Bottoms", "bottoms"],
+        ["Dresses", "dresses"],
+        ["Outerwear", "outerwear"],
+        ["Shoes", "shoes"],
+        ["Accessories", "accessories"],
+        ["Activewear", "activewear"],
+        ["Formal", "formal"],
+        ["Swimwear", "swimwear"],
+        ["Sleepwear", "sleepwear"]
+      ], { prompt: "Select a category..." }, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    </div>
+
+    <!-- Color -->
+    <div>
+      <%= f.label :color, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :color, [
+        ["Black", "black"],
+        ["White", "white"],
+        ["Gray", "gray"],
+        ["Navy", "navy"],
+        ["Blue", "blue"],
+        ["Red", "red"],
+        ["Green", "green"],
+        ["Yellow", "yellow"],
+        ["Orange", "orange"],
+        ["Purple", "purple"],
+        ["Pink", "pink"],
+        ["Brown", "brown"],
+        ["Beige", "beige"],
+        ["Cream", "cream"],
+        ["Tan", "tan"],
+        ["Khaki", "khaki"],
+        ["Olive", "olive"],
+        ["Maroon", "maroon"],
+        ["Teal", "teal"],
+        ["Coral", "coral"],
+        ["Burgundy", "burgundy"]
+      ], { prompt: "Select a color..." }, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    </div>
+
+    <!-- Brand -->
+    <div>
+      <%= f.label :brand, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :brand, placeholder: "Optional", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    </div>
+
+    <!-- Purchase Date -->
+    <div>
+      <%= f.label :purchase_date, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.date_field :purchase_date, required: true, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    </div>
+
+    <!-- Tags (comma-separated) -->
+    <div>
+      <%= f.label :tags_string, "Tags", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :tags_string, placeholder: "casual, summer, favorite", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+      <p class="mt-1 text-xs text-gray-500">Enter tags separated by commas</p>
+    </div>
+  </div>
+
+  <!-- Images Upload (Multiple) -->
+  <div class="space-y-4">
+    <span class="block text-sm font-medium text-gray-700">Images</span>
+    
+    <!-- Existing Images (on edit only) -->
+    <% if clothing_item.persisted? && clothing_item.images.attached? %>
+      <div class="space-y-2">
+        <p class="text-xs text-gray-500">Current images (<%= clothing_item.images.count %>):</p>
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+          <% clothing_item.images.each do |image| %>
+            <div class="relative group">
+              <%= image_tag image.variant(resize_to_fill: [100, 100]), class: "w-full aspect-square object-cover rounded-lg border border-gray-200" %>
+              <%= button_to clothing_item_path(clothing_item, purge_image_id: image.id), 
+                  method: :patch,
+                  data: { turbo_confirm: "Remove this image?" },
+                  class: "absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-600" do %>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    
+    <!-- Upload New Images -->
+    <div data-controller="multi-image-upload" 
+         data-action="click->multi-image-upload#selectFiles dragover->multi-image-upload#handleDragOver dragleave->multi-image-upload#handleDragLeave drop->multi-image-upload#handleDrop"
+         class="relative border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-indigo-400 transition-all group overflow-hidden">
+      
+      <!-- Hidden file input -->
+      <div class="absolute -top-[9999px] -left-[9999px]">
+        <%= f.file_field :images, 
+            multiple: true,
+            accept: "image/jpeg,image/png,image/gif,image/webp", 
+            data: { multi_image_upload_target: "input", action: "change->multi-image-upload#handleFileSelect" } %>
+      </div>
+      
+      <!-- Placeholder -->
+      <div data-multi-image-upload-target="placeholder" class="p-6 text-center">
+        <div class="mx-auto w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center mb-3 group-hover:bg-indigo-100 transition-colors">
+          <svg class="w-7 h-7 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-gray-700 mb-1">
+          <span class="text-indigo-600">Click to upload</span> or drag and drop
+        </p>
+        <p class="text-xs text-gray-500">PNG, JPG, GIF or WebP (max 5MB each) • Select multiple files</p>
+      </div>
+      
+      <!-- Previews Grid (shown after selecting) -->
+      <div data-multi-image-upload-target="previewContainer" class="hidden p-4">
+        <div data-multi-image-upload-target="previewGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 mb-3"></div>
+        <div class="flex items-center justify-between">
+          <p data-multi-image-upload-target="fileCount" class="text-sm text-gray-600"></p>
+          <button type="button" 
+                  data-action="click->multi-image-upload#clearFiles"
+                  class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Clear all
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-4 pt-4 border-t border-gray-200">
+    <%= f.submit (clothing_item.persisted? ? "Update Clothing item" : "Create Clothing item"), 
+        class: "px-6 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer",
+        data: { disable_with: "Saving..." } %>
+    <%= link_to "Cancel", clothing_items_path, class: "px-6 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors" %>
+  </div>
+<% end %>

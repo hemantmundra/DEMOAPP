@@ -1,0 +1,88 @@
+<div class="space-y-6">
+  <!-- Header with Add Button -->
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900">My Wardrobe</h1>
+    <%= link_to "Add Item", new_clothing_item_path, class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors" %>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <%= form_with url: clothing_items_path, method: :get, data: { turbo_frame: "clothing_items_results" }, class: "space-y-4" do |f| %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Search -->
+        <div>
+          <label for="q" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+          <%= text_field_tag :q, params[:q], placeholder: "Name, brand, or tags...", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+        </div>
+
+        <!-- Category Dropdown -->
+        <div>
+          <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <%= select_tag :category, options_for_select([["All Categories", ""]] + @categories.map { |c| [c.titleize, c] }, params[:category]), class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+        </div>
+
+        <!-- Color Dropdown -->
+        <div>
+          <label for="color" class="block text-sm font-medium text-gray-700 mb-1">Color</label>
+          <%= select_tag :color, options_for_select([["All Colors", ""]] + @colors.map { |c| [c.titleize, c] }, params[:color]), class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div>
+          <label for="sort" class="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
+          <%= select_tag :sort, options_for_select([
+            ["Newest First", "purchase_date_desc"],
+            ["Oldest First", "purchase_date_asc"]
+          ], params[:sort] || "purchase_date_desc"), class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+        </div>
+
+        <!-- Apply & Reset -->
+        <div class="flex items-end gap-2">
+          <%= submit_tag "Apply", class: "flex-1 px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors text-sm cursor-pointer" %>
+          <%= link_to "Reset", clothing_items_path, class: "px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors text-sm text-center" %>
+        </div>
+      </div>
+
+      <!-- Tags Multi-select -->
+      <% if @all_tags.any? %>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Filter by Tags</label>
+          <div class="flex flex-wrap gap-2">
+            <% @all_tags.each do |tag| %>
+              <label class="inline-flex items-center">
+                <%= check_box_tag "tags[]", tag, Array(params[:tags]).include?(tag), class: "rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+                <span class="ml-1.5 text-sm text-gray-700"><%= tag %></span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Results with Turbo Frame -->
+  <%= turbo_frame_tag "clothing_items_results" do %>
+    <div class="space-y-4">
+      <p class="text-sm text-gray-500"><%= @clothing_items.count %> item(s) found</p>
+
+      <% if @clothing_items.any? %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <% @clothing_items.each do |item| %>
+            <%= render partial: "clothing_item_card", locals: { item: item } %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-12 bg-white rounded-xl border border-gray-200">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No clothing items found</h3>
+          <p class="mt-1 text-sm text-gray-500">Get started by adding your first item.</p>
+          <div class="mt-6">
+            <%= link_to "Add Item", new_clothing_item_path, class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

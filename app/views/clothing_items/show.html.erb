@@ -1,0 +1,75 @@
+<div class="max-w-3xl mx-auto">
+  <div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900"><%= @clothing_item.name %></h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_clothing_item_path(@clothing_item), class: "px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors" %>
+      <%= link_to "Back", clothing_items_path, class: "px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors" %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <!-- Images Gallery -->
+    <% if @clothing_item.images.attached? %>
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <% if @clothing_item.images.count == 1 %>
+          <!-- Single image - larger display -->
+          <div class="aspect-video bg-white rounded-lg overflow-hidden shadow-sm">
+            <%= image_tag @clothing_item.images.first.variant(resize_to_limit: [800, 600]), class: "w-full h-full object-contain", alt: @clothing_item.name %>
+          </div>
+        <% else %>
+          <!-- Multiple images - grid gallery -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            <% @clothing_item.images.each_with_index do |image, index| %>
+              <div class="<%= index == 0 ? 'col-span-2 row-span-2' : '' %> aspect-square bg-white rounded-lg overflow-hidden shadow-sm">
+                <%= image_tag image.variant(resize_to_fill: [index == 0 ? 400 : 200, index == 0 ? 400 : 200]), class: "w-full h-full object-cover hover:scale-105 transition-transform cursor-pointer", alt: "#{@clothing_item.name} - Image #{index + 1}" %>
+              </div>
+            <% end %>
+          </div>
+          <p class="text-xs text-gray-500 mt-2 text-center"><%= @clothing_item.images.count %> images</p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="p-6">
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Category</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= @clothing_item.category.titleize %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Color</dt>
+        <dd class="mt-1 text-lg text-gray-900 flex items-center">
+          <span class="inline-block w-5 h-5 rounded-full mr-2 border border-gray-300" style="background-color: <%= color_code(@clothing_item.color) %>;"></span>
+          <%= @clothing_item.color.titleize %>
+        </dd>
+      </div>
+
+      <% if @clothing_item.brand.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Brand</dt>
+          <dd class="mt-1 text-lg text-gray-900"><%= @clothing_item.brand %></dd>
+        </div>
+      <% end %>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Purchase Date</dt>
+        <dd class="mt-1 text-lg text-gray-900"><%= @clothing_item.purchase_date.strftime("%B %d, %Y") %></dd>
+      </div>
+
+      <% if @clothing_item.tags.any? %>
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Tags</dt>
+          <dd class="mt-2 flex flex-wrap gap-2">
+            <% @clothing_item.tags.each do |tag| %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
+                <%= tag %>
+              </span>
+            <% end %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+    </div>
+  </div>
+</div>
